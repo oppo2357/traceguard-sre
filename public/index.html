@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TraceGuard SRE — Autonomous Multi-Agent SRE &amp; FinOps Control Plane</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Operational Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="4" stroke="#38bdf8" stroke-width="1.8" />
+            <path d="M6.5 13.5H9.5L11.2 8.5L13.5 16L15.2 12H17.5" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">TraceGuard SRE <span class="version-tag">v1.0</span></div>
+          <div class="brand-subtitle">Deterministic Multi-Agent SRE &amp; FinOps Control Plane</div>
+        </div>
+      </div>
+
+      <div class="topbar-metrics" aria-label="Control Plane Summary">
+        <div class="kpi-pill">
+          <span class="kpi-label">Engine</span>
+          <span class="kpi-value status-live"><span class="dot"></span>ONLINE</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">Incidents</span>
+          <span class="kpi-value mono" id="kpi-incidents">0</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">FinOps Saved</span>
+          <span class="kpi-value mono emerald" id="kpi-savings">$0/hr</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">Policy Blocks</span>
+          <span class="kpi-value mono amber" id="kpi-blocks">0</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">Audit Chain</span>
+          <span class="kpi-value mono emerald" id="kpi-chain">SHA-256 OK</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary" id="btn-open-custom">Custom Payload</button>
+        <button type="button" class="btn btn-secondary" id="btn-export-otel">Export OTel JSON</button>
+        <button type="button" class="btn btn-secondary" id="btn-export-md">Export Postmortem MD</button>
+      </div>
+    </header>
+
+    <!-- Live Incident Trigger Bar -->
+    <section class="command-bar" aria-label="Chaos Scenario Trigger">
+      <div class="scenario-strip" id="scenario-strip" role="radiogroup" aria-label="Production Chaos Scenarios">
+        <!-- Populated by app.js -->
+      </div>
+
+      <div class="command-controls">
+        <label class="toggle-control" title="Inject HTTP 503 / ETIMEDOUT faults on observability tools to demonstrate live exponential backoff & circuit breaker recovery">
+          <input type="checkbox" id="toggle-fault" />
+          <span>Inject Tool 503 Fault</span>
+        </label>
+
+        <label class="toggle-control" title="Enforce stricter fleet impact (<=35%) and FinOps cost ceiling (<=$250/hr) in Fail-Closed Policy Engine">
+          <input type="checkbox" id="toggle-strict" />
+          <span>Strict Policy Mode</span>
+        </label>
+
+        <button type="button" class="btn btn-primary" id="btn-run-incident">
+          Run Autonomous Response
+        </button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Operations Workspace -->
+    <main class="workspace-grid">
+      <!-- Left Primary Column: Incident Overview, 4-Agent DAG, Telemetry Charts, Probes & Blast Radius -->
+      <div class="primary-column">
+        <!-- Active Incident Banner -->
+        <section class="panel incident-banner" aria-label="Active Incident Header">
+          <div class="incident-banner-main">
+            <div class="incident-badges">
+              <span class="badge badge-sev1" id="active-sev">SEV1</span>
+              <span class="badge badge-status" id="active-status">RESOLVED</span>
+              <span class="mono muted-id" id="active-id">inc-pending</span>
+              <span class="badge badge-neutral mono" id="active-service">agent-orchestrator-prod</span>
+              <span class="badge badge-neutral mono" id="active-sha">sha-9f4c21a</span>
+            </div>
+            <h1 class="incident-title" id="active-title">Loading incident telemetry...</h1>
+            <p class="incident-desc" id="active-desc"></p>
+          </div>
+          <div class="incident-quick-stats">
+            <div class="stat-cell">
+              <span class="stat-label">p99 Latency</span>
+              <span class="stat-val mono" id="stat-latency">—</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">5xx Error Rate</span>
+              <span class="stat-val mono" id="stat-errors">—</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">FinOps Burn</span>
+              <span class="stat-val mono" id="stat-burn">—</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Hourly Saved</span>
+              <span class="stat-val mono emerald" id="stat-saved">—</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactive 4-Agent Execution DAG -->
+        <section class="panel dag-panel" aria-label="4-Agent Execution DAG">
+          <div class="panel-header">
+            <div>
+              <h2>Autonomous 4-Agent Execution DAG</h2>
+              <span class="panel-sub">Click any stage to jump the Time-Travel Replay inspector</span>
+            </div>
+            <div class="dag-meta">
+              <span class="meta-chip mono" id="dag-retries-chip">Retries: 0</span>
+              <span class="meta-chip mono" id="dag-policy-chip">Policy: ALLOW</span>
+              <span class="meta-chip mono" id="dag-stream-chip">SSE Ready</span>
+            </div>
+          </div>
+
+          <div class="dag-stage-row" id="dag-stage-row">
+            <button type="button" class="dag-node" data-phase="triage" id="dag-node-triage">
+              <div class="dag-node-top">
+                <span class="dag-step-num">01</span>
+                <span class="dag-state-pill" data-state="pending">PENDING</span>
+              </div>
+              <div class="dag-node-title">TriageAgent</div>
+              <div class="dag-node-sub" id="dag-sub-triage">Severity &amp; Blast Graph</div>
+            </button>
+            <div class="dag-arrow" aria-hidden="true">→</div>
+
+            <button type="button" class="dag-node" data-phase="root_cause" id="dag-node-root_cause">
+              <div class="dag-node-top">
+                <span class="dag-step-num">02</span>
+                <span class="dag-state-pill" data-state="pending">PENDING</span>
+              </div>
+              <div class="dag-node-title">RootCauseAgent</div>
+              <div class="dag-node-sub" id="dag-sub-root_cause">4 Tools + Circuit Breaker</div>
+            </button>
+            <div class="dag-arrow" aria-hidden="true">→</div>
+
+            <button type="button" class="dag-node" data-phase="policy_gate" id="dag-node-policy_gate">
+              <div class="dag-node-top">
+                <span class="dag-step-num">03</span>
+                <span class="dag-state-pill" data-state="pending">PENDING</span>
+              </div>
+              <div class="dag-node-title">PolicyGate</div>
+              <div class="dag-node-sub" id="dag-sub-policy_gate">Fail-Closed Invariants</div>
+            </button>
+            <div class="dag-arrow" aria-hidden="true">→</div>
+
+            <button type="button" class="dag-node" data-phase="remediation" id="dag-node-remediation">
+              <div class="dag-node-top">
+                <span class="dag-step-num">04</span>
+                <span class="dag-state-pill" data-state="pending">PENDING</span>
+              </div>
+              <div class="dag-node-title">RemediationAgent</div>
+              <div class="dag-node-sub" id="dag-sub-remediation">Bounded Rollback / Cap</div>
+            </button>
+            <div class="dag-arrow" aria-hidden="true">→</div>
+
+            <button type="button" class="dag-node" data-phase="verifier" id="dag-node-verifier">
+              <div class="dag-node-top">
+                <span class="dag-step-num">05</span>
+                <span class="dag-state-pill" data-state="pending">PENDING</span>
+              </div>
+              <div class="dag-node-title">VerifierAgent</div>
+              <div class="dag-node-sub" id="dag-sub-verifier">SLO Probes &amp; SHA-256 Seal</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Dual SVG Telemetry Charts: SLO Latency/5xx + FinOps Burn Rate -->
+        <section class="charts-grid" aria-label="SLO and FinOps Telemetry">
+          <div class="panel chart-panel">
+            <div class="panel-header compact">
+              <div>
+                <h2>SLO Telemetry — p99 Latency &amp; 5xx Rate</h2>
+                <span class="panel-sub">Pre-incident spike vs post-remediation recovery</span>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><i class="swatch swatch-blue"></i>p99 ms</span>
+                <span class="legend-item"><i class="swatch swatch-red"></i>5xx %</span>
+              </div>
+            </div>
+            <div class="svg-chart-wrap" id="chart-slo"></div>
+          </div>
+
+          <div class="panel chart-panel">
+            <div class="panel-header compact">
+              <div>
+                <h2>FinOps Burn Rate ($/hr)</h2>
+                <span class="panel-sub">Autonomous spend ceiling enforcement</span>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><i class="swatch swatch-amber"></i>Burn $/hr</span>
+                <span class="legend-item"><i class="swatch swatch-green"></i>Remediated</span>
+              </div>
+            </div>
+            <div class="svg-chart-wrap" id="chart-finops"></div>
+          </div>
+        </section>
+
+        <!-- Bottom Split: Verification Probes & Policy / Blast-Radius Graph -->
+        <section class="details-grid">
+          <div class="panel">
+            <div class="panel-header compact">
+              <div>
+                <h2>Synthetic SLO Verification Probes</h2>
+                <span class="panel-sub" id="probe-summary-sub">VerifierAgent post-remediation checks</span>
+              </div>
+            </div>
+            <div class="probe-list" id="probe-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header compact">
+              <div>
+                <h2>Blast Radius &amp; Policy Guardrails</h2>
+                <span class="panel-sub" id="blast-summary-sub">Service dependency graph &amp; blocked actions</span>
+              </div>
+            </div>
+            <div class="blast-list" id="blast-list"></div>
+            <div class="policy-alerts" id="policy-alerts"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Inspector Column: Time-Travel Replay Scrubber + Cryptographic Audit Trail -->
+      <aside class="inspector-column" aria-label="Time-Travel Replay and Audit Trail">
+        <section class="panel replay-panel">
+          <div class="panel-header compact">
+            <div>
+              <h2>Time-Travel Replay &amp; Audit Ledger</h2>
+              <span class="panel-sub">Inspect every tool call, retry, and SHA-256 link</span>
+            </div>
+            <button type="button" class="chain-badge verified" id="btn-verify-chain" title="Re-verify SHA-256 hash chain from server">
+              CHAIN VERIFIED
+            </button>
+          </div>
+
+          <!-- Scrubber Controls -->
+          <div class="scrubber-controls">
+            <div class="scrubber-buttons">
+              <button type="button" class="btn-icon" id="btn-step-prev" aria-label="Previous step">◀</button>
+              <button type="button" class="btn-icon" id="btn-step-play" aria-label="Play replay">▶</button>
+              <button type="button" class="btn-icon" id="btn-step-next" aria-label="Next step">▶|</button>
+              <span class="mono scrubber-counter" id="scrubber-counter">Step 0 / 0</span>
+            </div>
+            <input type="range" id="scrubber-range" min="1" max="1" value="1" aria-label="Step scrubber" />
+          </div>
+
+          <!-- Step List Timeline -->
+          <div class="step-timeline" id="step-timeline"></div>
+
+          <!-- Selected Step Deep Inspector -->
+          <div class="step-detail-card" id="step-detail-card">
+            <div class="step-detail-header">
+              <div>
+                <span class="mono step-detail-agent" id="detail-agent">—</span>
+                <span class="mono step-detail-action" id="detail-action">—</span>
+              </div>
+              <div class="step-detail-badges" id="detail-badges"></div>
+            </div>
+
+            <div class="hash-box" aria-label="SHA-256 Hash Chain Link">
+              <div class="hash-row">
+                <span class="hash-label">prevHash</span>
+                <code class="mono hash-val" id="detail-prev-hash">—</code>
+              </div>
+              <div class="hash-row">
+                <span class="hash-label">stepHash</span>
+                <code class="mono hash-val emerald" id="detail-step-hash">—</code>
+              </div>
+            </div>
+
+            <div class="json-block-wrap">
+              <div class="json-block-label">Tool / Agent Input</div>
+              <pre class="json-pre mono" id="detail-input">{}</pre>
+            </div>
+
+            <div class="json-block-wrap">
+              <div class="json-block-label">Tool / Agent Output &amp; Retry Telemetry</div>
+              <pre class="json-pre mono" id="detail-output">{}</pre>
+            </div>
+          </div>
+
+          <!-- Recent Runs Selector -->
+          <div class="history-section">
+            <div class="history-title">Recent Incident Runs</div>
+            <div class="history-list" id="history-list"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Custom Incident Telemetry Modal -->
+  <div class="modal-backdrop hidden" id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="custom-modal-title">Run Custom Telemetry Payload</h2>
+          <p class="panel-sub">Submit any production alert JSON — all 4 agents, PolicyGate, and SHA-256 audit ledger execute live.</p>
+        </div>
+        <button type="button" class="btn-icon" id="btn-close-custom" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="preset-row">
+          <span class="panel-sub">Quick presets:</span>
+          <button type="button" class="btn-mini" id="preset-finops">FinOps GPU Spike ($2,850/hr)</button>
+          <button type="button" class="btn-mini" id="preset-unsafe">Unsafe Prod Table Truncate (Policy Block)</button>
+        </div>
+        <textarea id="custom-json-input" class="mono custom-textarea" rows="13" spellcheck="false"></textarea>
+        <div class="modal-error hidden" id="custom-modal-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-custom">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-submit-custom">Execute 4-Agent Pipeline</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

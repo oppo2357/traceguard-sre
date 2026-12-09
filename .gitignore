@@ -1,0 +1,10 @@
+node_modules/
+tmp/
+*.log
+.DS_Store
+Thumbs.db
+media/*.mp4
+media/*.mp3
+media/*.wav
+media/video_frames/
+media/narration/

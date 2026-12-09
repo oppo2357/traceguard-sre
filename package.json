@@ -1,0 +1,26 @@
+{
+  "name": "traceguard-sre",
+  "version": "1.0.0",
+  "description": "Deterministic Multi-Agent Autonomous SRE & FinOps Orchestration SaaS with Fault-Tolerant Tool Retries, Fail-Closed Policy Engine, and SHA-256 Hash-Chained Audit Trails",
+  "type": "module",
+  "main": "src/server.mjs",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "sre",
+    "finops",
+    "multi-agent",
+    "autonomous-agents",
+    "opentelemetry",
+    "circuit-breaker",
+    "policy-engine",
+    "audit-trail"
+  ],
+  "author": "oppo2357",
+  "license": "MIT"
+}
