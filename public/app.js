@@ -70,7 +70,7 @@ function escapeHtml(str) {
 
 function fmtUsd(n) {
   const val = Number(n || 0);
-  return `$${val.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+  return `$${val.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 }
 
 async function apiGet(path) {
@@ -114,7 +114,7 @@ function renderScenarioStrip() {
 function updateTopKpis(stats) {
   if (!stats) return;
   $('kpi-incidents').textContent = String(stats.totalIncidents ?? 0);
-  $('kpi-savings').textContent = `${fmtUsd(stats.totalHourlySavingsUsd)}/hr`;
+  $('kpi-retries').textContent = String(stats.totalToolRetries ?? 0);
   $('kpi-blocks').textContent = String(stats.totalPolicyBlocks ?? 0);
 }
 
@@ -274,8 +274,8 @@ function renderActiveIncident() {
   // Verification probes
   const probes = inc.verification?.probes || [];
   $('probe-summary-sub').textContent = inc.verification
-    ? inc.verification.allProbesPassed
-      ? `All ${probes.length} SLO probes passed — saved ${fmtUsd(inc.summary?.dailySavingsUsd)}/day`
+    ? inc.verification.creditAllowed
+      ? `Simulation · ${probes.length} checks passed · Estimated reduction ${fmtUsd(inc.summary.hourlySavingsUsd)}/hr`
       : `Safety escalation triggered — ticket ${inc.verification.safetyHook?.ticketId || 'ACTIVE'}`
     : 'Awaiting VerifierAgent synthetic probes...';
 
@@ -402,7 +402,7 @@ function renderReplayInspector() {
     badges.push(`<span class="step-retry-pill">Recovered after ${step.retries} retries</span>`);
   }
   if (step.finopsDeltaUsdPerHr > 0) {
-    badges.push(`<span class="meta-chip mono emerald">+${fmtUsd(step.finopsDeltaUsdPerHr)}/hr saved</span>`);
+    badges.push(`<span class="meta-chip mono emerald">+${fmtUsd(step.finopsDeltaUsdPerHr)}/hr estimate</span>`);
   }
   $('detail-badges').innerHTML = badges.join('');
 }

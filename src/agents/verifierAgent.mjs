@@ -54,11 +54,13 @@ export async function runVerifierAgent({
   ];
 
   const allProbesPassed = probes.every((p) => p.passed);
-  const actualHourlySavingsUsd = Math.max(
+  // Recovery telemetry is a fixture. Credit only a verified, applied response.
+  const creditAllowed = allProbesPassed && !remediation.policyReport.requiresHumanEscalation
+    && remediation.executedActions.some(a => a.executionStatus === 'APPLIED');
+  const simulatedHourlyReductionUsd = creditAllowed ? Math.max(
     0,
     Number((baseline.hourlyBurnUsd - rec.finalHourlyBurnUsd).toFixed(2)),
-  );
-  const projectedDailySavingsUsd = Number((actualHourlySavingsUsd * 24).toFixed(2));
+  ) : 0;
 
   await recordStep({
     incidentId,
@@ -74,8 +76,8 @@ export async function runVerifierAgent({
     output: {
       allProbesPassed,
       probes,
-      actualHourlySavingsUsd,
-      projectedDailySavingsUsd,
+      simulatedHourlyReductionUsd,
+      creditAllowed,
     },
     finopsDeltaUsdPerHr: 0,
   });
@@ -83,14 +85,14 @@ export async function runVerifierAgent({
   let outcomeStatus = 'RESOLVED';
   let safetyHook = null;
 
-  if (!allProbesPassed) {
+  if (!creditAllowed) {
     outcomeStatus = 'ESCALATED_SAFE_FALLBACK';
     safetyHook = {
       triggered: true,
       action: 'auto_hold_and_escalate_oncall',
       reason:
         remediation.policyReport.blockedCount > 0
-          ? 'SLOs partially mitigated; unsafe destructive action remained policy-blocked pending DBA approval.'
+          ? 'Policy blocked at least one proposed action. Human review required.'
           : 'Post-remediation SLO probes failed threshold; initiated automatic rollback hold & on-call escalation.',
       ticketId: `TG-ESC-${incidentId.slice(-6).toUpperCase()}`,
     };
@@ -124,8 +126,8 @@ export async function runVerifierAgent({
     },
     output: {
       outcomeStatus,
-      actualHourlySavingsUsd,
-      projectedDailySavingsUsd,
+      simulatedHourlyReductionUsd,
+      creditAllowed,
       auditAlgorithm: 'SHA-256 hash chain (prevHash -> stepHash)',
     },
     finopsDeltaUsdPerHr: 0,
@@ -138,8 +140,8 @@ export async function runVerifierAgent({
     allProbesPassed,
     probes,
     safetyHook,
-    actualHourlySavingsUsd,
-    projectedDailySavingsUsd,
+    simulatedHourlyReductionUsd,
+    creditAllowed,
     finalMetrics: {
       p99LatencyMs: rec.finalP99LatencyMs,
       errorRatePct: rec.finalErrorRatePct,

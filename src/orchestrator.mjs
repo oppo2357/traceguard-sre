@@ -250,10 +250,6 @@ export class IncidentOrchestrator extends EventEmitter {
   getStats() {
     const all = this.incidentOrder.map((id) => this.incidents.get(id)).filter(Boolean);
     const completed = all.filter((i) => i.status !== 'RUNNING');
-    const totalHourlySavingsUsd = completed.reduce(
-      (acc, i) => acc + Number(i.summary?.hourlySavingsUsd || 0),
-      0,
-    );
     const totalPolicyBlocks = completed.reduce(
       (acc, i) => acc + Number(i.remediation?.policyReport?.blockedCount || 0),
       0,
@@ -265,7 +261,7 @@ export class IncidentOrchestrator extends EventEmitter {
     return {
       totalIncidents: all.length,
       completedIncidents: completed.length,
-      totalHourlySavingsUsd: Number(totalHourlySavingsUsd.toFixed(2)),
+      simulation: true,
       totalPolicyBlocks,
       totalToolRetries,
     };
@@ -331,7 +327,7 @@ export class IncidentOrchestrator extends EventEmitter {
       verification: null,
       summary: {
         hourlySavingsUsd: 0,
-        dailySavingsUsd: 0,
+        simulation: true,
         totalRetries: 0,
         blockedActions: 0,
       },
@@ -430,14 +426,14 @@ export class IncidentOrchestrator extends EventEmitter {
         incident.status = verification.outcomeStatus;
         incident.completedAt = new Date().toISOString();
         incident.summary = {
-          hourlySavingsUsd: verification.actualHourlySavingsUsd,
-          dailySavingsUsd: verification.projectedDailySavingsUsd,
+          hourlySavingsUsd: verification.simulatedHourlyReductionUsd,
+          simulation: true,
           totalRetries: rootCause.totalRetries,
           blockedActions: remediation.policyReport.blockedCount,
           chainValid: verification.chainVerification.valid,
           headHash: verification.chainVerification.headHash,
         };
-        updateDag('verifier', verification.allProbesPassed ? 'completed' : 'escalated');
+        updateDag('verifier', verification.creditAllowed ? 'completed' : 'escalated');
 
         this.emit(`incident:${id}`, {
           type: 'complete',

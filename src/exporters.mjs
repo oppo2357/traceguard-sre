@@ -33,6 +33,7 @@ export function exportOtelJson(incident) {
       { key: 'traceguard.outcome', value: { stringValue: incident.status } },
       { key: 'traceguard.audit_chain_valid', value: { boolValue: chainCheck.valid } },
       { key: 'traceguard.audit_head_hash', value: { stringValue: chainCheck.headHash || '' } },
+      { key: 'traceguard.simulation', value: { boolValue: true } },
       { key: 'finops.hourly_savings_usd', value: { doubleValue: Number(incident.summary?.hourlySavingsUsd || 0) } },
     ],
     status: {
@@ -148,7 +149,7 @@ export function exportPostmortemMarkdown(incident) {
 - **Outcome:** **${incident.status}**
 - **Deploy SHA:** \`${incident.deploySha}\`
 - **Created / Completed:** ${incident.createdAt} → ${incident.completedAt || 'in-progress'}
-- **FinOps Savings:** **$${incident.summary?.hourlySavingsUsd ?? 0}/hr** (**$${incident.summary?.dailySavingsUsd ?? 0}/day** projected)
+- **Simulated rate reduction:** **$${incident.summary?.hourlySavingsUsd ?? 0}/hr** (synthetic inputs, no realized savings)
 - **Audit Chain Status:** **${chainCheck.valid ? 'VERIFIED INTACT' : 'TAMPER DETECTED'}** (${chainCheck.verifiedCount}/${chainCheck.totalCount} steps)
 
 ## 1. Executive Summary

@@ -6,7 +6,7 @@ from pathlib import Path
 import edge_tts
 from playwright.async_api import async_playwright
 
-ROOT = Path(r"D:\Earn-D\projects\zyrelyx-traceguard-sre")
+ROOT = Path(__file__).resolve().parents[1]
 MEDIA_DIR = ROOT / "media"
 FRAMES_DIR = MEDIA_DIR / "video_frames"
 NARRATION_DIR = MEDIA_DIR / "narration"
@@ -17,10 +17,10 @@ VOICE = "en-US-AndrewNeural"
 SCENES = [
     {
         "id": "01_overview",
-        "title": "01 / 06 — TraceGuard SRE: Autonomous Multi-Agent SRE & FinOps Control Plane",
+        "title": "01 / 06 — TraceGuard SRE: Incident simulation with rule-based agents",
         "text": (
-            "Meet TraceGuard SRE, a deterministic multi-agent autonomous SRE and FinOps platform deployed live on Google Cloud Run with zero API keys required. "
-            "When a runaway multi-agent token loop burns four thousand two hundred dollars per hour, four specialized agents triage, diagnose, remediate, and verify recovery in seconds."
+            "TraceGuard is a training simulator. No real infrastructure or money is involved. "
+            "In this simulated token loop, the hourly rate falls from forty-two hundred dollars to one hundred fifty-two. Only a verified recovery counts."
         ),
     },
     {
@@ -44,14 +44,14 @@ SCENES = [
         "title": "04 / 06 — Fail-Closed Policy Engine Blocking Unsafe Production Actions",
         "text": (
             "In this corrupted migration scenario, naive remediations propose dropping a production schema and terminating seventy-five percent of the fleet. "
-            "TraceGuard's Fail-Closed Policy Engine hard-blocks both unsafe actions, enforces strict ceilings, and escalates cleanly to on-call."
+            "TraceGuard's Fail-Closed Policy Engine hard-blocks both unsafe actions, enforces strict ceilings, and simulates an escalation and credits zero dollars."
         ),
     },
     {
         "id": "05_custom_modal",
-        "title": "05 / 06 — Live Custom Telemetry JSON Payload Execution",
+        "title": "05 / 06 — Simulated Telemetry JSON Payload Execution",
         "text": (
-            "Judges and operators can submit any custom telemetry JSON payload directly in the console or REST API. "
+            "Judges and operators can submit synthetic telemetry directly in the console or REST API. "
             "Here we inject a custom GPU inference loop burning two thousand eight hundred fifty dollars per hour on vision-ranker-prod."
         ),
     },
@@ -59,7 +59,7 @@ SCENES = [
         "id": "06_audit_otel",
         "title": "06 / 06 — SHA-256 Hash-Chained Audit Ledger & OpenTelemetry OTLP Export",
         "text": (
-            "Every step is cryptographically sealed in a SHA-256 hash chain from genesis to head, where any tamper fails verification immediately. "
+            "Every step is cryptographically sealed in a SHA-256 hash chain from genesis to head, so an edited step breaks verification unless the chain is recomputed. "
             "One click exports OpenTelemetry OTLP JSON spans or a full Postmortem Markdown report. TraceGuard SRE: deterministic, fail-closed autonomous operations."
         ),
     },
@@ -138,7 +138,7 @@ async def set_video_banner(page, title_text: str):
                 bar.style.color = '#eef2f7';
                 document.body.appendChild(bar);
             }
-            bar.innerHTML = `<span>${text}</span><span style="color:#38bdf8;font-size:14px;">LIVE ON GOOGLE CLOUD RUN · ZERO API KEYS</span>`;
+            bar.innerHTML = `<span>${text}</span><span style="color:#38bdf8;font-size:14px;">SIMULATION · SYNTHETIC DATA</span>`;
         }""",
         title_text,
     )

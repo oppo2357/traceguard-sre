@@ -8,3 +8,4 @@ media/*.mp3
 media/*.wav
 media/video_frames/
 media/narration/
+__pycache__/

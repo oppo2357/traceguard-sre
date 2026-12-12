@@ -21,8 +21,8 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">TraceGuard SRE <span class="version-tag">v1.0</span></div>
-          <div class="brand-subtitle">Deterministic Multi-Agent SRE &amp; FinOps Control Plane</div>
+          <div class="brand-title">TraceGuard SRE <span class="version-tag">SIMULATION</span></div>
+          <div class="brand-subtitle">Rule-based agents · Synthetic telemetry · No live spend</div>
         </div>
       </div>
 
@@ -36,8 +36,8 @@
           <span class="kpi-value mono" id="kpi-incidents">0</span>
         </div>
         <div class="kpi-pill">
-          <span class="kpi-label">FinOps Saved</span>
-          <span class="kpi-value mono emerald" id="kpi-savings">$0/hr</span>
+          <span class="kpi-label">Tool retries</span>
+          <span class="kpi-value mono emerald" id="kpi-retries">0</span>
         </div>
         <div class="kpi-pill">
           <span class="kpi-label">Policy Blocks</span>
@@ -58,7 +58,7 @@
 
     <!-- Live Incident Trigger Bar -->
     <section class="command-bar" aria-label="Chaos Scenario Trigger">
-      <div class="scenario-strip" id="scenario-strip" role="radiogroup" aria-label="Production Chaos Scenarios">
+      <div class="scenario-strip" id="scenario-strip" role="radiogroup" aria-label="Simulated chaos scenarios">
         <!-- Populated by app.js -->
       </div>
 
@@ -110,7 +110,7 @@
               <span class="stat-val mono" id="stat-burn">—</span>
             </div>
             <div class="stat-cell">
-              <span class="stat-label">Hourly Saved</span>
+              <span class="stat-label">Est. reduction</span>
               <span class="stat-val mono emerald" id="stat-saved">—</span>
             </div>
           </div>
